@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="꼬봉 비서실" />
+  <meta name="theme-color" content="#FAF8F6" />
+  <title>내맘대로스튜디오 · 꼬봉 비서실</title>
+  <style>
+    :root {
+      --bg: #FAF8F6;
+      --surface: #FFFFFF;
+      --surface-soft: #F3EFEA;
+      --ink: #1E1B1A;
+      --muted: #766D68;
+      --line: #E7E0D8;
+      --brand: #7F211F;
+      --brand-soft: #F7ECEB;
+      --kkobong: #E0483E;
+      --ok: #2A6F4E;
+      --ok-soft: #EAF4EE;
+      --warn: #A36119;
+      --warn-soft: #FDF3E7;
+      --radius: 18px;
+      --shadow: 0 2px 12px rgba(30, 27, 26, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    /* Lock Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 24px env(safe-area-inset-bottom);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .lock-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+    }
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+    .lock-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+    .lock-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 24px;
+      text-align: center;
+    }
+    .pin-dots {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid var(--brand);
+      background: transparent;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: var(--brand);
+      transform: scale(1.08);
+    }
+    .pin-error {
+      height: 18px;
+      font-size: 12px;
+      color: var(--kkobong);
+      margin-bottom: 14px;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 72px);
+      gap: 12px 18px;
+    }
+    .key-btn {
+      width: 72px;
+      height: 56px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+    .key-btn:active {
+      transform: scale(0.95);
+      background: var(--surface-soft);
+    }
+    .key-btn.ghost {
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .lock-hint {
+      margin-top: 22px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Main Container */
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--brand);
+    }
+    .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Miniroom Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .miniroom {
+      background: linear-gradient(180deg, #FFFDFB 0%, #F7F1EB 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .room-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .date-text {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .greet-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 2px 0 0;
+    }
+    .weather-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .room-stage {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      padding: 8px 4px 4px;
+      cursor: pointer;
+    }
+    .kkobong-wrap {
+      flex: 0 0 84px;
+      height: 84px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 14px rgba(127, 33, 31, 0.08);
+    }
+    .kkobong-svg {
+      width: 54px;
+      height: 54px;
+      animation: floaty 3s ease-in-out infinite;
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    .speech-box {
+      flex: 1;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      position: relative;
+    }
+    .speech-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .speech-text {
+      font-size: 13px;
+      color: var(--ink);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .sec-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sec-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* D-Day Strip */
+    .dday-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .dday-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .dday-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .dday-name {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 2px;
+    }
+    .dday-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Ad Metrics */
+    .ad-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #FFFEFC;
+    }
+    .ad-item + .ad-item {
+      margin-top: 10px;
+    }
+    .ad-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .ad-name {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .status-ok { background: var(--ok-soft); color: var(--ok); }
+    .status-warn { background: var(--warn-soft); color: var(--warn); }
+    .ad-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+    }
+    .stat-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      display: block;
+    }
+    .stat-val {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .stat-val.accent { color: var(--brand); }
+
+    /* Todo List */
+    .todo-add {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .todo-input {
+      flex: 1;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+    }
+    .todo-input:focus {
+      border-color: var(--brand);
+      background: #FFFFFF;
+    }
+    .btn-primary {
+      border: none;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 0 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .todo-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .todo-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 2px;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+    .todo-row:last-child { border-bottom: none; }
+    .todo-check {
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      border: 1.5px solid var(--brand);
+      background: #FFFFFF;
+      flex-shrink: 0;
+      margin-top: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .todo-row.done .todo-check {
+      background: var(--brand);
+    }
+    .todo-text {
+      flex: 1;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .todo-row.done .todo-text {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .todo-del {
+      border: none;
+      background: transparent;
+      color: #BDB3AB;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    /* Routine */
+    .routine-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--surface-soft);
+      font-size: 12.5px;
+    }
+    .routine-row:last-child { border-bottom: none; }
+    .routine-time {
+      font-weight: 700;
+      color: var(--brand);
+      font-size: 12px;
+    }
+
+    /* Memo */
+    .memo-area {
+      width: 100%;
+      min-height: 82px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--ink);
+      resize: vertical;
+      outline: none;
+    }
+    .memo-area:focus {
+      border-color: var(--brand);
+      background: #FFFFFF;
+    }
+
+    /* Modal for PIN change */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 26, 0.45);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--line);
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .modal-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn-ghost {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 6자리 잠금 화면 -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-badge">내맘대로스튜디오 · 꼬봉 비서실</div>
+    <h1 class="lock-title">비밀번호 6자리</h1>
+    <p class="lock-sub">화면 가림용 잠금이에요 (초기값 000000)</p>
+    <div class="pin-dots" id="pinDots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div class="pin-error" id="pinError"></div>
+    <div class="keypad">
+      <button class="key-btn" onclick="pressKey('1')">1</button>
+      <button class="key-btn" onclick="pressKey('2')">2</button>
+      <button class="key-btn" onclick="pressKey('3')">3</button>
+      <button class="key-btn" onclick="pressKey('4')">4</button>
+      <button class="key-btn" onclick="pressKey('5')">5</button>
+      <button class="key-btn" onclick="pressKey('6')">6</button>
+      <button class="key-btn" onclick="pressKey('7')">7</button>
+      <button class="key-btn" onclick="pressKey('8')">8</button>
+      <button class="key-btn" onclick="pressKey('9')">9</button>
+      <button class="key-btn ghost" onclick="clearPin()">초기화</button>
+      <button class="key-btn" onclick="pressKey('0')">0</button>
+      <button class="key-btn ghost" onclick="backspacePin()">지움</button>
+    </div>
+    <p class="lock-hint">개인·계좌 정보 없이 스튜디오 현황만 담았어요</p>
+  </div>
+
+  <!-- 메인 대시보드 -->
+  <main class="app">
+    <header class="topbar">
+      <div class="brand-mark">
+        <span class="brand-dot"></span>
+        <span class="brand-name">내맘대로스튜디오</span>
+      </div>
+      <div class="top-actions">
+        <button class="chip-btn" onclick="openPinModal()">암호 변경</button>
+        <button class="chip-btn" onclick="lockNow()">잠금</button>
+      </div>
+    </header>
+
+    <!-- 꼬봉 미니룸 -->
+    <section class="card miniroom">
+      <div class="room-header">
+        <div>
+          <div class="date-text" id="todayLabel">2026. 12. 01 화요일</div>
+          <h2 class="greet-title">대표님 비서실</h2>
+        </div>
+        <div class="weather-pill">☀️ 대구 맑음 9°~16°</div>
+      </div>
+
+      <div class="room-stage" onclick="nextQuote()">
+        <div class="kkobong-wrap" title="꼬봉을 눌러보세요">
+          <!-- 꼬봉(ㄱ 빨강 피클) 캐릭터 SVG -->
+          <svg class="kkobong-svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="14" width="56" height="18" rx="9" fill="#E0483E"/>
+            <rect x="50" y="14" width="18" height="52" rx="9" fill="#E0483E"/>
+            <circle cx="32" cy="23" r="2.6" fill="#1E1B1A"/>
+            <circle cx="44" cy="23" r="2.6" fill="#1E1B1A"/>
+            <path d="M35 27.5C36.5 29 39.5 29 41 27.5" stroke="#1E1B1A" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="26" cy="26" r="2.5" fill="#FF9A94" opacity="0.7"/>
+            <circle cx="49" cy="26" r="2.5" fill="#FF9A94" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="speech-box">
+          <div class="speech-label">
+            <span>꼬봉이의 한마디</span>
+            <span style="color:#9E948D;font-weight:500;">터치해서 넘기기 ›</span>
+          </div>
+          <p class="speech-text" id="kkobongQuote">오늘 네이버 ADVoost에서 2건(41.8만 원) 더 붙었어요! 웨딩 메타 광고도 검토 중이에요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- D-Day -->
+    <section class="dday-grid">
+      <div class="dday-card">
+        <span class="dday-tag" id="ddaySme">D-15</span>
+        <p class="dday-name">네이버 SME 환급 마감</p>
+        <p class="dday-desc">12/16 종료 · 100% 환급</p>
+      </div>
+      <div class="dday-card">
+        <span class="dday-tag" id="ddayYear">D-30</span>
+        <p class="dday-name">올해 마무리</p>
+        <p class="dday-desc">1월 초 사업자 전환 예정</p>
+      </div>
+    </section>
+
+    <!-- 광고 현황 -->
+    <section class="card">
+      <div class="sec-head">
+        <h3 class="sec-title">📊 광고 실시간 스냅샷</h3>
+        <span class="sec-meta">12/01 11:27 기준</span>
+      </div>
+
+      <div class="ad-item">
+        <div class="ad-top">
+          <span class="ad-name">네이버 ADVoost (제품광고)</span>
+          <span class="status-pill status-ok">ROAS 4,396%</span>
+        </div>
+        <div class="ad-stats">
+          <div><span class="stat-label">일 예산</span><span class="stat-val">30,000원</span></div>
+          <div><span class="stat-label">7일 매출</span><span class="stat-val accent">718,000원 (4건)</span></div>
+          <div><span class="stat-label">충전 잔액</span><span class="stat-val">83,270원</span></div>
+        </div>
+      </div>
+
+      <div class="ad-item">
+        <div class="ad-top">
+          <span class="ad-name">메타 · 2612 웨딩 코인방명록</span>
+          <span class="status-pill status-warn">게시 · 검토 중</span>
+        </div>
+        <div class="ad-stats">
+          <div><span class="stat-label">일 예산</span><span class="stat-val">10,000원</span></div>
+          <div><span class="stat-label">선불 잔액</span><span class="stat-val">50,000원</span></div>
+          <div><span class="stat-label">자동 충전</span><span class="stat-val">ON (5만 원)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 오늘 챙길 일 -->
+    <section class="card">
+      <div class="sec-head">
+        <h3 class="sec-title">✅ 대표님 챙길 일</h3>
+        <span class="sec-meta" id="todoCount">0/0 완료</span>
+      </div>
+
+      <div class="todo-add">
+        <input id="todoInput" class="todo-input" type="text" placeholder="할 일 추가 (엔터 또는 추가 버튼)" onkeydown="if(event.key==='Enter') addTodo()" />
+        <button class="btn-primary" onclick="addTodo()">추가</button>
+      </div>
+
+      <ul class="todo-list" id="todoList"></ul>
+    </section>
+
+    <!-- 꼬봉 자동 루틴 -->
+    <section class="card">
+      <div class="sec-head">
+        <h3 class="sec-title">🤖 꼬봉 주간 자동 루틴</h3>
+        <span class="sec-meta">돌아가고 있어요</span>
+      </div>
+      <div class="routine-row">
+        <span>웨딩 메타 · ADVoost 성과 점검</span>
+        <span class="routine-time">매일 09:30</span>
+      </div>
+      <div class="routine-row">
+        <span>네이버 블로그 후기 발행</span>
+        <span class="routine-time">월·수·금 10:00</span>
+      </div>
+      <div class="routine-row">
+        <span>인스타 게시물 · 릴스 제안</span>
+        <span class="routine-time">화·목·토 11:00</span>
+      </div>
+      <div class="routine-row">
+        <span>스마트스토어 미답변 리뷰 답글</span>
+        <span class="routine-time">월·목 14:00</span>
+      </div>
+    </section>
+
+    <!-- 한 줄 메모 -->
+    <section class="card">
+      <div class="sec-head">
+        <h3 class="sec-title">📝 대표님 빠른 메모</h3>
+        <span class="sec-meta" id="memoSaved">자동 저장</span>
+      </div>
+      <textarea id="memoArea" class="memo-area" placeholder="아이디어, 상세페이지 수정할 문구, 생각나는 것들 적어두세요." oninput="saveMemo()"></textarea>
+    </section>
+
+    <p class="footer-note">내맘대로스튜디오 · 꼬봉 제작 · 데이터는 이 기기(브라우저)에만 저장됩니다.</p>
+  </main>
+
+  <!-- PIN 변경 모달 -->
+  <div id="pinModal" class="modal-bg">
+    <div class="modal-box">
+      <h3 class="modal-title">잠금 비밀번호 변경</h3>
+      <p class="modal-desc">새로 쓸 숫자 6자리를 입력해 주세요.</p>
+      <input id="newPinInput" class="todo-input" style="width:100%;" type="tel" maxlength="6" pattern="[0-9]*" placeholder="숫자 6자리 (예: 123456)" />
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closePinModal()">취소</button>
+        <button class="btn-primary" style="padding:8px 14px;" onclick="saveNewPin()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PIN_KEY = 'kkobong_studio_pin_v1';
+    const TODO_KEY = 'kkobong_studio_todos_v1';
+    const MEMO_KEY = 'kkobong_studio_memo_v1';
+
+    let enteredPin = '';
+    const getSavedPin = () => localStorage.getItem(PIN_KEY) || '000000';
+
+    function renderDots() {
+      const dots = document.querySelectorAll('#pinDots .pin-dot');
+      dots.forEach((d, i) => d.classList.toggle('filled', i < enteredPin.length));
+    }
+
+    function pressKey(num) {
+      if (enteredPin.length >= 6) return;
+      enteredPin += num;
+      document.getElementById('pinError').textContent = '';
+      renderDots();
+      if (enteredPin.length === 6) {
+        if (enteredPin === getSavedPin()) {
+          document.getElementById('lockScreen').classList.add('hidden');
+          enteredPin = '';
+          renderDots();
+        } else {
+          document.getElementById('pinError').textContent = '비밀번호가 맞지 않아요.';
+          setTimeout(() => { enteredPin = ''; renderDots(); }, 350);
+        }
+      }
+    }
+
+    function backspacePin() {
+      enteredPin = enteredPin.slice(0, -1);
+      renderDots();
+    }
+
+    function clearPin() {
+      enteredPin = '';
+      document.getElementById('pinError').textContent = '';
+      renderDots();
+    }
+
+    function lockNow() {
+      enteredPin = '';
+      renderDots();
+      document.getElementById('lockScreen').classList.remove('hidden');
+    }
+
+    function openPinModal() {
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('pinModal').classList.add('open');
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.remove('open');
+    }
+
+    function saveNewPin() {
+      const val = document.getElementById('newPinInput').value.trim();
+      if (!/^\d{6}$/.test(val)) {
+        alert('숫자 6자리를 정확히 입력해 주세요.');
+        return;
+      }
+      localStorage.setItem(PIN_KEY, val);
+      closePinModal();
+      alert('비밀번호가 변경되었어요.');
+    }
+
+    // Quotes
+    const quotes = [
+      '오늘 네이버 ADVoost에서 2건(41.8만 원) 더 붙었어요! 웨딩 메타 광고도 검토 중이에요.',
+      '비효율 3개 상품(노출만 먹고 클릭 0)은 빼두고 일 예산 3만 원으로 집중해 뒀어요.',
+      '블로그 8호 올릴 때 네이버 앱만 myheart_art로 바꿔 주시면 바로 발행할게요!',
+      '웨딩·돌잔치 상세페이지 첫 화면만 손보면 광고 전환이 훨씬 잘 붙을 거예요.',
+      '대표님, 오늘도 화이팅! 물 한 잔 마시고 잠깐 기지개 켜세요.'
+    ];
+    let quoteIdx = 0;
+    function nextQuote() {
+      quoteIdx = (quoteIdx + 1) % quotes.length;
+      document.getElementById('kkobongQuote').textContent = quotes[quoteIdx];
+    }
+
+    // D-Day & Date
+    function updateDates() {
+      const now = new Date();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      document.getElementById('todayLabel').textContent = `${y}. ${m}. ${d} ${days[now.getDay()]}요일`;
+
+      const calcDday = (targetStr) => {
+        const t = new Date(targetStr + 'T00:00:00');
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diff = Math.round((t - today) / 86400000);
+        if (diff === 0) return 'D-DAY';
+        return diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
+      };
+      document.getElementById('ddaySme').textContent = calcDday('2026-12-16');
+      document.getElementById('ddayYear').textContent = calcDday('2026-12-31');
+    }
+
+    // Todos
+    const defaultTodos = [
+      { text: '베란다 틈새수납장 찾기 (28×40×50cm)', done: false },
+      { text: '휴지통, 공청기 바닥 만들기', done: false },
+      { text: '네이버 앱 myheart_art 계정 전환 (블로그 8호 발행용)', done: false },
+      { text: '웨딩 상세페이지 첫 화면 보강 (제작기간·리뷰 5천원)', done: false },
+      { text: '돌잔치 상세페이지 오타(Firth)·발송일 수정', done: false },
+      { text: '연말 퇴임식·종무식 제품 사진 전달', done: false },
+      { text: '구글 주문폼·노션 DB 양식 수정', done: false }
+    ];
+
+    function seedNewTodosOnce() {
+      const seedKey = 'kkobong_studio_seed_20261202';
+      if (localStorage.getItem(seedKey)) return;
+      try {
+        const raw = localStorage.getItem(TODO_KEY);
+        if (raw) {
+          const list = JSON.parse(raw);
+          const toAdd = [
+            '휴지통, 공청기 바닥 만들기',
+            '베란다 틈새수납장 찾기 (28×40×50cm)'
+          ];
+          toAdd.forEach((text) => {
+            if (!list.some((item) => item.text === text)) {
+              list.unshift({ text, done: false });
+            }
+          });
+          localStorage.setItem(TODO_KEY, JSON.stringify(list));
+        }
+        localStorage.setItem(seedKey, '1');
+      } catch {}
+    }
+
+    function getTodos() {
+      try {
+        seedNewTodosOnce();
+        const raw = localStorage.getItem(TODO_KEY);
+        return raw ? JSON.parse(raw) : defaultTodos;
+      } catch {
+        return defaultTodos;
+      }
+    }
+
+    function saveTodos(list) {
+      localStorage.setItem(TODO_KEY, JSON.stringify(list));
+      renderTodos();
+    }
+
+    function renderTodos() {
+      const list = getTodos();
+      const ul = document.getElementById('todoList');
+      ul.innerHTML = '';
+      let doneCount = 0;
+      list.forEach((item, idx) => {
+        if (item.done) doneCount++;
+        const li = document.createElement('li');
+        li.className = 'todo-row' + (item.done ? ' done' : '');
+        li.innerHTML = `
+          <button class="todo-check" onclick="toggleTodo(${idx})">${item.done ? '✓' : ''}</button>
+          <span class="todo-text" onclick="toggleTodo(${idx})"></span>
+          <button class="todo-del" onclick="deleteTodo(${idx})" title="삭제">×</button>
+        `;
+        li.querySelector('.todo-text').textContent = item.text;
+        ul.appendChild(li);
+      });
+      document.getElementById('todoCount').textContent = `${doneCount}/${list.length} 완료`;
+    }
+
+    function toggleTodo(idx) {
+      const list = getTodos();
+      list[idx].done = !list[idx].done;
+      saveTodos(list);
+    }
+
+    function addTodo() {
+      const input = document.getElementById('todoInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const list = getTodos();
+      list.unshift({ text, done: false });
+      input.value = '';
+      saveTodos(list);
+    }
+
+    function deleteTodo(idx) {
+      const list = getTodos();
+      list.splice(idx, 1);
+      saveTodos(list);
+    }
+
+    // Memo
+    function loadMemo() {
+      document.getElementById('memoArea').value = localStorage.getItem(MEMO_KEY) || '';
+    }
+    let memoTimer;
+    function saveMemo() {
+      const val = document.getElementById('memoArea').value;
+      localStorage.setItem(MEMO_KEY, val);
+      const badge = document.getElementById('memoSaved');
+      badge.textContent = '저장됨 ✓';
+      clearTimeout(memoTimer);
+      memoTimer = setTimeout(() => { badge.textContent = '자동 저장'; }, 1200);
+    }
+
+    updateDates();
+    renderTodos();
+    loadMemo();
+  </script>
+</body>
+</html>
