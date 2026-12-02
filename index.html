@@ -846,8 +846,7 @@
 
     // Todos
     const defaultTodos = [
-      { text: '베란다 틈새수납장 찾기 (28×40×50cm)', done: false },
-      { text: '휴지통, 공청기 바닥 만들기', done: false },
+      { text: '휴지통, 공청기 바닥 만들기 (보류)', done: false },
       { text: '네이버 앱 myheart_art 계정 전환 (블로그 8호 발행용)', done: false },
       { text: '웨딩 상세페이지 첫 화면 보강 (제작기간·리뷰 5천원)', done: false },
       { text: '돌잔치 상세페이지 오타(Firth)·발송일 수정', done: false },
@@ -856,20 +855,19 @@
     ];
 
     function seedNewTodosOnce() {
-      const seedKey = 'kkobong_studio_seed_20261202';
+      const seedKey = 'kkobong_studio_seed_20261202_v2';
       if (localStorage.getItem(seedKey)) return;
       try {
         const raw = localStorage.getItem(TODO_KEY);
         if (raw) {
-          const list = JSON.parse(raw);
-          const toAdd = [
-            '휴지통, 공청기 바닥 만들기',
-            '베란다 틈새수납장 찾기 (28×40×50cm)'
-          ];
-          toAdd.forEach((text) => {
-            if (!list.some((item) => item.text === text)) {
-              list.unshift({ text, done: false });
+          let list = JSON.parse(raw);
+          // 수납장 찾기 삭제 및 바닥 만들기 보류 표기
+          list = list.filter((item) => !item.text.includes('베란다 틈새수납장'));
+          list = list.map((item) => {
+            if (item.text.includes('휴지통, 공청기 바닥 만들기') && !item.text.includes('보류')) {
+              return { ...item, text: '휴지통, 공청기 바닥 만들기 (보류)' };
             }
+            return item;
           });
           localStorage.setItem(TODO_KEY, JSON.stringify(list));
         }
